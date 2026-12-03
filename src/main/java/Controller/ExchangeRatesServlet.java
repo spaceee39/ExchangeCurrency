@@ -42,7 +42,6 @@ public class ExchangeRatesServlet extends BaseServlet {
         } catch (ExchangeRateAlreadyExists e) {
             sendError(resp, 409, "A currency pair with this code already exists.");
         } catch (RuntimeException e){
-            e.printStackTrace();
             sendError(resp, 500, "An unexpected error occurred");
         }
     }

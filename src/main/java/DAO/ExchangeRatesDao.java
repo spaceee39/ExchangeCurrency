@@ -53,7 +53,7 @@ public class ExchangeRatesDao {
             """;
 
     private static final String SAVE_RATE =
-    "INSERT INTO exchangeRates (baseCurrencyId, targetCurrencyId, rate) value (? ,? ,?)";
+    "INSERT INTO exchangerates (baseCurrencyId, targetCurrencyId, rate) value (? ,? ,?)";
 
     private static final String PATCH_RATE = """
             UPDATE exchangerates AS er
