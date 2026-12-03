@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class ExchangeRatesDao {
 
@@ -84,7 +85,7 @@ public class ExchangeRatesDao {
         }
     }
 
-    public ExchangeRate findByCodes(String baseCurrencyCode, String targetCurrencyCode){
+    public Optional<ExchangeRate> findByCodes(String baseCurrencyCode, String targetCurrencyCode){
         try (Connection connection = connectionSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(GET_RATE_BY_CODE);){
             statement.setString(1, baseCurrencyCode);
@@ -93,8 +94,8 @@ public class ExchangeRatesDao {
             if (resultSet.next()){
                 Currency baseCurrency = new Currency(resultSet.getLong("base_id"), resultSet.getString("base_code"), resultSet.getString("base_name"), resultSet.getString("base_sign"));
                 Currency targetCurrency = new Currency(resultSet.getLong("target_id"), resultSet.getString("target_code"), resultSet.getString("target_name"), resultSet.getString("target_sign"));
-                return new ExchangeRate(resultSet.getLong("rate_id"), baseCurrency, targetCurrency, resultSet.getBigDecimal("rate"));
-            } else throw new ExchangeRateNotFoundException("Rate not found");
+                return Optional.of(new ExchangeRate(resultSet.getLong("rate_id"), baseCurrency, targetCurrency, resultSet.getBigDecimal("rate")));
+            } return Optional.empty();
         } catch (SQLException e) {
             throw new RuntimeException("An unknown error occured");
         }

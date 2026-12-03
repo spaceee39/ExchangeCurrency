@@ -21,13 +21,13 @@ public class ExchangeRateServlet extends BaseServlet{
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try{
             String path = getPathInfo(req);
-            String baseCurrencyCode = path.substring(0,3);
-            String targetCurrencyCode = path.substring(3);
-            compareCodes(baseCurrencyCode, targetCurrencyCode);
             if(path == null || !path.matches("[A-Z]{6}")){
                 sendError(resp, 400, "Incorrect currency code");
                 return;
             }
+            String baseCurrencyCode = path.substring(0,3);
+            String targetCurrencyCode = path.substring(3);
+            compareCodes(baseCurrencyCode, targetCurrencyCode);
             ExchangeRateResponseDto exchangeRateResponseDto = exchangeRatesService.getRateByCodes(baseCurrencyCode, targetCurrencyCode);
             setHttpResponse(resp, 200, objectMapper.writeValueAsString(exchangeRateResponseDto));
         } catch (ValidationException e) {
@@ -43,13 +43,13 @@ public class ExchangeRateServlet extends BaseServlet{
     protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             String path = getPathInfo(req);
-            String baseCurrencyCode = path.substring(0, 3);
-            String targetCurrencyCode = path.substring(3, 6);
-            compareCodes(baseCurrencyCode, targetCurrencyCode);
             if(path == null || !path.matches("[A-Z]{6}")){
                 sendError(resp, 400, "Incorrect currency code");
                 return;
             }
+            String baseCurrencyCode = path.substring(0, 3);
+            String targetCurrencyCode = path.substring(3, 6);
+            compareCodes(baseCurrencyCode, targetCurrencyCode);
             BigDecimal rate = getBigDecimal(req, "rate");
             ExchangeRateResponseDto exchangeRateResponseDto = exchangeRatesService.patchRate(new ExchangeRateRequestDto(baseCurrencyCode, targetCurrencyCode, rate));
             setHttpResponse(resp, 200, objectMapper.writeValueAsString(exchangeRateResponseDto));

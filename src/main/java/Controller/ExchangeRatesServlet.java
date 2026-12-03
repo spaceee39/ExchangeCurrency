@@ -2,10 +2,7 @@ package Controller;
 
 import DTO.ExchangeRateRequestDto;
 import DTO.ExchangeRateResponseDto;
-import Exceptions.CurrencyAlreadyExists;
-import Exceptions.CurrencyNotFoundException;
-import Exceptions.ExchangeRateNotFoundException;
-import Exceptions.ValidationException;
+import Exceptions.*;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,8 +38,8 @@ public class ExchangeRatesServlet extends BaseServlet {
         }catch (ValidationException e){
             sendError(resp, 400, e.getMessage());
         }catch(CurrencyNotFoundException e){
-            sendError(resp, 404, "currency not found");
-        } catch (CurrencyAlreadyExists e) {
+            sendError(resp, 404, e.getMessage());
+        } catch (ExchangeRateAlreadyExists e) {
             sendError(resp, 409, "A currency pair with this code already exists.");
         } catch (RuntimeException e){
             sendError(resp, 500, "An unexpected error occurred");

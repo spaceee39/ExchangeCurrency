@@ -54,7 +54,7 @@ public abstract class BaseServlet extends HttpServlet {
     public String getPathInfo(HttpServletRequest req){
         String[] path = req.getPathInfo().split("/");
         if (path.length < 3){
-            if(path[1] == null) throw new NullPointerException("The path is missing from the address.");
+            if(path.length == 1) throw new NullPointerException("The path is missing from the address.");
             return path[1];
         } else throw new InvalidRequestException("Invalid path name");
     }

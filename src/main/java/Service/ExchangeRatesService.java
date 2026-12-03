@@ -4,7 +4,10 @@ import DAO.CurrenciesDao;
 import DAO.ExchangeRatesDao;
 import DTO.ExchangeRateRequestDto;
 import DTO.ExchangeRateResponseDto;
+import Exceptions.CurrencyAlreadyExists;
 import Exceptions.CurrencyNotFoundException;
+import Exceptions.ExchangeRateAlreadyExists;
+import Exceptions.ExchangeRateNotFoundException;
 import Model.Currency;
 import Model.ExchangeRate;
 
@@ -26,8 +29,9 @@ public class ExchangeRatesService {
     }
 
     public ExchangeRateResponseDto getRateByCodes(String baseCurrencyCode, String targetCurrencyCode) {
-        ExchangeRate exchangeRate = exchangeRatesDao.findByCodes(baseCurrencyCode, targetCurrencyCode);
-        return new ExchangeRateResponseDto(exchangeRate.getId(), exchangeRate.getBaseCurrencyId(), exchangeRate.getTargetCurrencyId(), exchangeRate.getRate());
+        Optional<ExchangeRate> exchangeRate = exchangeRatesDao.findByCodes(baseCurrencyCode, targetCurrencyCode);
+        if(exchangeRate.isEmpty()) throw new ExchangeRateNotFoundException("Exchange rate not found.");
+        return new ExchangeRateResponseDto(exchangeRate.get().getId(), exchangeRate.get().getBaseCurrencyId(), exchangeRate.get().getTargetCurrencyId(), exchangeRate.get().getRate());
     }
 
     public ExchangeRateResponseDto createNewRate(ExchangeRateRequestDto exchangeRateRequestDto){
@@ -36,16 +40,19 @@ public class ExchangeRatesService {
         if(baseCurrency.isEmpty() || targetCurrency.isEmpty()){
             throw new CurrencyNotFoundException("One (or both) currencies of a currency pair does not exist");
         }
-        exchangeRatesDao.save(baseCurrency.get(), targetCurrency.get(), exchangeRateRequestDto.rate());
-
-        ExchangeRate exchangeRate = exchangeRatesDao.findByCodes(baseCurrency.get().getCode(), targetCurrency.get().getCode());
-        return new ExchangeRateResponseDto(exchangeRate.getId(), exchangeRate.getBaseCurrencyId(), exchangeRate.getTargetCurrencyId(), exchangeRate.getRate());
+        Optional<ExchangeRate> rate = exchangeRatesDao.findByCodes(baseCurrency.get().getCode(),targetCurrency.get().getCode());
+        if(rate.isEmpty()){
+            exchangeRatesDao.save(baseCurrency.get(), targetCurrency.get(), exchangeRateRequestDto.rate());
+            Optional<ExchangeRate> exchangeRate = exchangeRatesDao.findByCodes(baseCurrency.get().getCode(), targetCurrency.get().getCode());
+            return new ExchangeRateResponseDto(exchangeRate.get().getId(), exchangeRate.get().getBaseCurrencyId(), exchangeRate.get().getTargetCurrencyId(), exchangeRate.get().getRate());
+        } else throw new ExchangeRateAlreadyExists("This rate already exists.");
     }
 
     public ExchangeRateResponseDto patchRate(ExchangeRateRequestDto exchangeRateRequestDto){
         exchangeRatesDao.updateRate(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode(), exchangeRateRequestDto.rate());
-        ExchangeRate exchangeRate = exchangeRatesDao.findByCodes(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode());
-        return new ExchangeRateResponseDto(exchangeRate.getId(), exchangeRate.getBaseCurrencyId(), exchangeRate.getTargetCurrencyId(), exchangeRate.getRate());
+        Optional<ExchangeRate> exchangeRate = exchangeRatesDao.findByCodes(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode());
+        if(exchangeRate.isEmpty()) throw new ExchangeRateNotFoundException("Exchange rate not found.");
+        return new ExchangeRateResponseDto(exchangeRate.get().getId(), exchangeRate.get().getBaseCurrencyId(), exchangeRate.get().getTargetCurrencyId(), exchangeRate.get().getRate());
     }
 
     public ExchangeRatesService(ExchangeRatesDao exchangeRatesDao, CurrenciesDao currenciesDao) {
