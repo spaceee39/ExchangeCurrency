@@ -76,7 +76,7 @@ public abstract class BaseServlet extends HttpServlet {
             }
             return rate;
         }catch (NumberFormatException e){
-            throw new ValidationException("Parameter" + parameterName + " must be a number.");
+            throw new ValidationException("Parameter " + parameterName + " must be a number.");
         }
     }
 

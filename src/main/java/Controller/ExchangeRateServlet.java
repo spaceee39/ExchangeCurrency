@@ -32,6 +32,8 @@ public class ExchangeRateServlet extends BaseServlet{
             setHttpResponse(resp, 200, objectMapper.writeValueAsString(exchangeRateResponseDto));
         } catch (ValidationException e) {
             sendError(resp, 400, e.getMessage());
+        } catch(NullPointerException e){
+            sendError(resp, 400, "Currency codes are missing from the address.");
         } catch (ExchangeRateNotFoundException e){
             sendError(resp, 404, "Exchange rate not found for the pair");
         } catch (RuntimeException e){
@@ -53,11 +55,13 @@ public class ExchangeRateServlet extends BaseServlet{
             BigDecimal rate = getBigDecimal(req, "rate");
             ExchangeRateResponseDto exchangeRateResponseDto = exchangeRatesService.patchRate(new ExchangeRateRequestDto(baseCurrencyCode, targetCurrencyCode, rate));
             setHttpResponse(resp, 200, objectMapper.writeValueAsString(exchangeRateResponseDto));
-        }catch (ValidationException e) {
+        } catch (ValidationException e) {
             sendError(resp, 400, e.getMessage());
-        }catch (ExchangeRateNotFoundException e){
+        } catch(NullPointerException e){
+            sendError(resp, 400, "Currency codes are missing from the address.");
+        } catch (ExchangeRateNotFoundException e){
             sendError(resp, 404, e.getMessage());
-        }catch(RuntimeException e){
+        } catch(RuntimeException e){
             sendError(resp, 500, "Internal server error");
         }
     }
