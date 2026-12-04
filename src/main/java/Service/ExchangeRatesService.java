@@ -49,10 +49,12 @@ public class ExchangeRatesService {
     }
 
     public ExchangeRateResponseDto patchRate(ExchangeRateRequestDto exchangeRateRequestDto){
-        exchangeRatesDao.updateRate(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode(), exchangeRateRequestDto.rate());
-        Optional<ExchangeRate> exchangeRate = exchangeRatesDao.findByCodes(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode());
-        if(exchangeRate.isEmpty()) throw new ExchangeRateNotFoundException("Exchange rate not found.");
-        return new ExchangeRateResponseDto(exchangeRate.get().getId(), exchangeRate.get().getBaseCurrencyId(), exchangeRate.get().getTargetCurrencyId(), exchangeRate.get().getRate());
+        Optional<ExchangeRate> exchangeRateOptional = exchangeRatesDao.findByCodes(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode());
+        if(exchangeRateOptional.isPresent()){
+            exchangeRatesDao.updateRate(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode(), exchangeRateRequestDto.rate());
+        } else throw new ExchangeRateNotFoundException("Exchange rate not found.");
+        Optional<ExchangeRate> updatedRateOpt = exchangeRatesDao.findByCodes(exchangeRateRequestDto.BaseCurrencyCode(), exchangeRateRequestDto.TargetCurrencyCode());
+        return new ExchangeRateResponseDto(updatedRateOpt.get().getId(), updatedRateOpt.get().getBaseCurrencyId(), updatedRateOpt.get().getTargetCurrencyId(), updatedRateOpt.get().getRate());
     }
 
     public ExchangeRatesService(ExchangeRatesDao exchangeRatesDao, CurrenciesDao currenciesDao) {
