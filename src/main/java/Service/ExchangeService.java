@@ -15,6 +15,23 @@ public class ExchangeService {
 
     ExchangeRatesDao exchangeRatesDao;
 
+    public ExchangeResponseDto makeExchange(ExchangeRequestDto exchangeRequestDto){
+        Optional<ExchangeRate> directRate = exchangeRatesDao.findByCodes(exchangeRequestDto.baseCurrencyCode(), exchangeRequestDto.targetCurrencyCode());
+        if(directRate.isPresent()){
+            return new ExchangeResponseDto(directRate.get().getBaseCurrencyId(), directRate.get().getTargetCurrencyId(), directRate.get().getRate(), exchangeRequestDto.amount(), getConvertedAmount(directRate.get(), exchangeRequestDto.amount()));
+        }
+        Optional<ExchangeRate> reverseRate = exchangeRatesDao.findByCodes(exchangeRequestDto.targetCurrencyCode(), exchangeRequestDto.baseCurrencyCode());
+        if(reverseRate.isPresent()){
+            return new ExchangeResponseDto(reverseRate.get().getBaseCurrencyId(), reverseRate.get().getTargetCurrencyId(), reverseRate.get().getRate(), exchangeRequestDto.amount(), getConvertedAmount(reverseRate.get(), exchangeRequestDto.amount()));
+        }
+        Optional<ExchangeRate> exToUsd = exchangeRatesDao.findByCodes(exchangeRequestDto.baseCurrencyCode(), "USD");
+        Optional<ExchangeRate> exFromUsd = exchangeRatesDao.findByCodes( "USD", exchangeRequestDto.targetCurrencyCode());
+        if(exToUsd.isEmpty() | exFromUsd.isEmpty()) throw new ExchangeRateNotFoundException("ExchangeRate not found");
+        BigDecimal rateThroughUsd = exToUsd.get().getRate().multiply(exFromUsd.get().getRate());
+        ExchangeRate ex = new ExchangeRate(exToUsd.get().getBaseCurrencyId(), exFromUsd.get().getTargetCurrencyId(), rateThroughUsd);
+        return new ExchangeResponseDto(ex.getBaseCurrencyId(), ex.getTargetCurrencyId(),ex.getRate(), exchangeRequestDto.amount(), getConvertedAmount(ex, exchangeRequestDto.amount()));
+    }
+        /*
     public ExchangeResponseDto makeExchange(ExchangeRequestDto exchangeRequestDto) {
         List<ExchangeRate> rates = exchangeRatesDao.findAll();
         Optional<ExchangeRate> exchangeRate = findRateForExchange(exchangeRequestDto.baseCurrencyCode(), exchangeRequestDto.targetCurrencyCode(), rates);
@@ -29,6 +46,7 @@ public class ExchangeService {
             return new ExchangeResponseDto(ex.getBaseCurrencyId(), ex.getTargetCurrencyId(),ex.getRate(), exchangeRequestDto.amount(), getConvertedAmount(ex, exchangeRequestDto.amount()));
         }
     }
+             */
 
     public ExchangeService(ExchangeRatesDao exchangeRatesDao) {
         this.exchangeRatesDao = exchangeRatesDao;
