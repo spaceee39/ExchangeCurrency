@@ -70,11 +70,11 @@ public abstract class BaseServlet extends HttpServlet {
                 throw new ValidationException("Parameter " + parameterName + " is required.");
             }
             String clear = value.trim().replace(',', '.');
-            BigDecimal rate = new BigDecimal(clear);
-            if (rate.compareTo(BigDecimal.ZERO) < 0 || rate.equals(BigDecimal.ZERO)) {
-                throw new ValidationException("Rate less than 0 or equals 0.");
+            BigDecimal decimal = new BigDecimal(clear);
+            if (decimal.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new ValidationException("Decimal less than 0 or equals 0.");
             }
-            return rate;
+            return decimal;
         }catch (NumberFormatException e){
             throw new ValidationException("Parameter " + parameterName + " must be a number.");
         }
