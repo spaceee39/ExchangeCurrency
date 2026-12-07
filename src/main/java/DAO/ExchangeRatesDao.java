@@ -1,6 +1,7 @@
 package DAO;
 
 import Exceptions.CurrencyAlreadyExists;
+import Exceptions.ExchangeRateAlreadyExists;
 import Exceptions.ExchangeRateNotFoundException;
 import Model.Currency;
 import Model.ExchangeRate;
@@ -76,9 +77,6 @@ public class ExchangeRatesDao {
                 ExchangeRate exchangeRate = new ExchangeRate(resultSet.getLong("rate_id"), baseCurrency, targetCurrency, resultSet.getBigDecimal("rate"));
                 exchangeRateList.add(exchangeRate);
             }
-            if(exchangeRateList.isEmpty()){
-                throw new RuntimeException("No exchange rates found");
-            }
             return exchangeRateList;
         } catch (SQLException e) {
             throw new RuntimeException("An unknown error occured");
@@ -112,7 +110,7 @@ public class ExchangeRatesDao {
             statement.execute();
         } catch (SQLException e) {
             if(e.getErrorCode() == 1062){
-                throw new CurrencyAlreadyExists("This currency already exists", e);
+                throw new ExchangeRateAlreadyExists("This currency already exists");
             }
             throw new RuntimeException(e);
         }
