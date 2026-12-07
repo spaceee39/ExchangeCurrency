@@ -32,13 +32,25 @@ public class CurrenciesServlet extends BaseServlet {
         String name = req.getParameter("name");
         String code = req.getParameter("code");
         String sign = req.getParameter("sign");
-        if (isBlank(code) || isBlank(name) || isBlank(sign) || code.length()>3) {
+        if (isBlank(code) || isBlank(name) || isBlank(sign)) {
             sendError(resp, 400, "Missing required field");
+            return;
+        }
+        if (!code.matches("[A-Z]{3}")) {
+            sendError(resp, 400, "Currency code must consist of 3 uppercase Latin letters");
+            return;
+        }
+        if (!name.matches(".{1,30}")) {
+            sendError(resp, 400, "Name must be no longer than 30 characters");
+            return;
+        }
+        if (!sign.matches(".{1,5}")) {
+            sendError(resp, 400, "Sign must be no longer than 5 characters");
             return;
         }
         try {
             CurrencyRequestDto currencyRequestDto = new CurrencyRequestDto(name, code, sign);
-             CurrencyResponseDto currencyResponse = currencyService.addNewCurrency(currencyRequestDto);
+            CurrencyResponseDto currencyResponse = currencyService.addNewCurrency(currencyRequestDto);
             setHttpResponse(resp, 201, objectMapper.writeValueAsString(currencyResponse));
         } catch (IllegalArgumentException e) {
             sendError(resp, 400, "A required form field is missing.");
