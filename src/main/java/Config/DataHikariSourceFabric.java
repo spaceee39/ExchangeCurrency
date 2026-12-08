@@ -12,7 +12,6 @@ public class DataHikariSourceFabric {
     //статик который возвращает наше хранилище данных (Connection), наш так называемый Пул
     public static HikariDataSource create(){
         Properties dbConfig = loadConfig();
-
         // создаем конфиг нашего пула соединений
         HikariConfig hikariConfig = new HikariConfig();
         hikariConfig.setJdbcUrl(dbConfig.getProperty("jdbc.url"));

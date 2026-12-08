@@ -21,10 +21,9 @@ public class ApplicationContextListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
+        HikariDataSource connectionSource = null;
         try {
-
-            HikariDataSource connectionSource = DataHikariSourceFabric.create();
-
+            connectionSource = DataHikariSourceFabric.create();
             // создаем все, что будем держать в контексте приложения
             CurrenciesDao currenciesDao = new CurrenciesDao(connectionSource);
             ExchangeRatesDao exchangeRatesDao = new ExchangeRatesDao(connectionSource);
@@ -32,9 +31,7 @@ public class ApplicationContextListener implements ServletContextListener {
             CurrencyService currencyService = new CurrencyService(currenciesDao);
             ExchangeRatesService exchangeRatesService = new ExchangeRatesService(exchangeRatesDao, currenciesDao);
             ExchangeService exchangeService = new ExchangeService(exchangeRatesDao);
-
             ServletContext servletContext = sce.getServletContext();
-
             servletContext.setAttribute("currenciesDao", currenciesDao);
             servletContext.setAttribute("exchangeRatesDao", exchangeRatesDao);
             servletContext.setAttribute("objectMapper", objectMapper);
@@ -43,8 +40,10 @@ public class ApplicationContextListener implements ServletContextListener {
             servletContext.setAttribute("exchangeService", exchangeService);
             // кладем пулл в контекст чтобы потом корректно завершить программу
             servletContext.setAttribute("connectionSource", connectionSource);
-        }catch (Throwable t){
-            t.printStackTrace();
+        }catch (Exception e){
+            e.printStackTrace();
+            if (connectionSource != null) connectionSource.close();
+            throw new IllegalStateException("Failed to initialize context");
         }
     }
 
@@ -52,6 +51,6 @@ public class ApplicationContextListener implements ServletContextListener {
     public void contextDestroyed(ServletContextEvent sce) {
         ServletContext servletContext = sce.getServletContext();
         HikariDataSource connectionSource = (HikariDataSource) servletContext.getAttribute("connectionSource");
-        connectionSource.close();
+        if(connectionSource != null) connectionSource.close();
     }
 }
