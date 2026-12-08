@@ -4,6 +4,7 @@ import DTO.ExchangeRateRequestDto;
 import DTO.ExchangeRateResponseDto;
 import Exceptions.ExchangeRateNotFoundException;
 import Exceptions.InvalidRequestException;
+import Exceptions.PathNotFoundException;
 import Exceptions.ValidationException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -30,10 +31,8 @@ public class ExchangeRateServlet extends BaseServlet{
             compareCodes(baseCurrencyCode, targetCurrencyCode);
             ExchangeRateResponseDto exchangeRateResponseDto = exchangeRatesService.getRateByCodes(baseCurrencyCode, targetCurrencyCode);
             setHttpResponse(resp, 200, objectMapper.writeValueAsString(exchangeRateResponseDto));
-        } catch (ValidationException e) {
+        } catch (ValidationException | PathNotFoundException e) {
             sendError(resp, 400, e.getMessage());
-        } catch(NullPointerException e){
-            sendError(resp, 400, "Currency codes are missing from the address.");
         } catch (ExchangeRateNotFoundException e){
             sendError(resp, 404, "Exchange rate not found for the pair");
         } catch (RuntimeException e){

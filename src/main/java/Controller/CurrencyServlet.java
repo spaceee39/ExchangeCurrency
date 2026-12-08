@@ -2,6 +2,7 @@ package Controller;
 
 import DTO.CurrencyResponseDto;
 import Exceptions.CurrencyNotFoundException;
+import Exceptions.PathNotFoundException;
 import Exceptions.ValidationException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,8 +24,8 @@ public class CurrencyServlet extends BaseServlet {
             }
             CurrencyResponseDto currencyResponseDto = currencyService.getCurrencyByCode(currencyCode);
             setHttpResponse(resp, 200, objectMapper.writeValueAsString(currencyResponseDto));
-        } catch (NullPointerException e){
-            sendError(resp, 400, "The currency code is missing from the address.");
+        } catch (PathNotFoundException e){
+            sendError(resp, 400, e.getMessage());
         } catch (CurrencyNotFoundException e) {
             sendError(resp, 404, "Currency is not found.");
         } catch (RuntimeException e){
