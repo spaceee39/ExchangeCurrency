@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Locale;
 
 @WebServlet("/exchangeRates")
 public class ExchangeRatesServlet extends BaseServlet {
@@ -39,7 +38,7 @@ public class ExchangeRatesServlet extends BaseServlet {
             sendError(resp, 400, e.getMessage());
         }catch(CurrencyNotFoundException e){
             sendError(resp, 404, e.getMessage());
-        } catch (ExchangeRateAlreadyExists e) {
+        } catch (ExchangeRateAlreadyExistsException e) {
             sendError(resp, 409, "A currency pair with this code already exists.");
         } catch (RuntimeException e){
             sendError(resp, 500, "An unexpected error occurred");

@@ -1,6 +1,6 @@
 package DAO;
 
-import Exceptions.CurrencyAlreadyExists;
+import Exceptions.CurrencyAlreadyExistsException;
 import Exceptions.CurrencyNotFoundException;
 import Exceptions.CurrencySaveException;
 import Model.Currency;
@@ -71,7 +71,7 @@ public class CurrenciesDao {
             preparedStatement.executeUpdate();
             } catch (SQLException e) {
             if(e.getErrorCode() == 1062){
-                throw new CurrencyAlreadyExists("This currency already exists", e);
+                throw new CurrencyAlreadyExistsException("This currency already exists", e);
             }
             throw new CurrencySaveException("Currency not saved" + currency.getCode(), e);
         }

@@ -1,7 +1,6 @@
 package DAO;
 
-import Exceptions.CurrencyAlreadyExists;
-import Exceptions.ExchangeRateAlreadyExists;
+import Exceptions.ExchangeRateAlreadyExistsException;
 import Exceptions.ExchangeRateNotFoundException;
 import Model.Currency;
 import Model.ExchangeRate;
@@ -110,7 +109,7 @@ public class ExchangeRatesDao {
             statement.execute();
         } catch (SQLException e) {
             if(e.getErrorCode() == 1062){
-                throw new ExchangeRateAlreadyExists("This currency already exists");
+                throw new ExchangeRateAlreadyExistsException("This currency already exists");
             }
             throw new RuntimeException(e);
         }

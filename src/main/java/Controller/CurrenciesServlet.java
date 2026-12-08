@@ -2,7 +2,7 @@ package Controller;
 
 import DTO.CurrencyRequestDto;
 import DTO.CurrencyResponseDto;
-import Exceptions.CurrencyAlreadyExists;
+import Exceptions.CurrencyAlreadyExistsException;
 import Exceptions.CurrencyNotFoundException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -54,7 +54,7 @@ public class CurrenciesServlet extends BaseServlet {
             setHttpResponse(resp, 201, objectMapper.writeValueAsString(currencyResponse));
         } catch (IllegalArgumentException e) {
             sendError(resp, 400, "A required form field is missing.");
-        } catch (CurrencyAlreadyExists e) {
+        } catch (CurrencyAlreadyExistsException e) {
             sendError(resp, 409, "A currency with this code already exists.");
         } catch (RuntimeException e){
             sendError(resp, 500, "An unexpected error occurred.");
