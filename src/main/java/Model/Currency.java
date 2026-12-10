@@ -26,11 +26,5 @@ public class Currency {
     sign = currencyResponseDto.sign();
     }
 
-    public Currency(CurrencyRequestDto currencyRequestDtoDto) {
-        code = currencyRequestDtoDto.code();
-        name = currencyRequestDtoDto.fullName();
-        sign = currencyRequestDtoDto.sign();
-    }
-
 }
 
