@@ -8,8 +8,8 @@ import java.math.BigDecimal;
 
 @JsonPropertyOrder({"baseCurrency", "targetCurrency", "rate", "amount", "convertedAmount"})
 public record ExchangeResponseDto(
-        Currency baseCurrency,
-        Currency targetCurrency,
+        CurrencyResponseDto baseCurrency,
+        CurrencyResponseDto targetCurrency,
         BigDecimal rate,
         BigDecimal amount,
         BigDecimal convertedAmount

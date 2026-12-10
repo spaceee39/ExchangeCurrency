@@ -11,6 +11,8 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
+import static Mapper.DtoMapper.currencyToDto;
+
 public class ExchangeService {
 
     ExchangeRatesDao exchangeRatesDao;
@@ -18,19 +20,20 @@ public class ExchangeService {
     public ExchangeResponseDto makeExchange(ExchangeRequestDto exchangeRequestDto){
         Optional<ExchangeRate> directRate = exchangeRatesDao.findByCodes(exchangeRequestDto.baseCurrencyCode(), exchangeRequestDto.targetCurrencyCode());
         if(directRate.isPresent()){
-            return new ExchangeResponseDto(directRate.get().getBaseCurrencyId(), directRate.get().getTargetCurrencyId(), directRate.get().getRate(), exchangeRequestDto.amount(), getConvertedAmount(directRate.get(), exchangeRequestDto.amount()));
+            return new ExchangeResponseDto(currencyToDto(directRate.get().getBaseCurrencyId()), currencyToDto(directRate.get().getTargetCurrencyId()), directRate.get().getRate(), exchangeRequestDto.amount(), getConvertedAmount(directRate.get(), exchangeRequestDto.amount()));
         }
         Optional<ExchangeRate> reverseRate = exchangeRatesDao.findByCodes(exchangeRequestDto.targetCurrencyCode(), exchangeRequestDto.baseCurrencyCode());
         if(reverseRate.isPresent()){
-            return new ExchangeResponseDto(reverseRate.get().getBaseCurrencyId(), reverseRate.get().getTargetCurrencyId(), reverseRate.get().getRate(), exchangeRequestDto.amount(), getConvertedAmount(reverseRate.get(), exchangeRequestDto.amount()));
+            return new ExchangeResponseDto(currencyToDto(reverseRate.get().getBaseCurrencyId()), currencyToDto(reverseRate.get().getTargetCurrencyId()), reverseRate.get().getRate(), exchangeRequestDto.amount(), getConvertedAmount(reverseRate.get(), exchangeRequestDto.amount()));
         }
         Optional<ExchangeRate> exToUsd = exchangeRatesDao.findByCodes(exchangeRequestDto.baseCurrencyCode(), "USD");
         Optional<ExchangeRate> exFromUsd = exchangeRatesDao.findByCodes( "USD", exchangeRequestDto.targetCurrencyCode());
         if(exToUsd.isEmpty() | exFromUsd.isEmpty()) throw new ExchangeRateNotFoundException("ExchangeRate not found");
         BigDecimal rateThroughUsd = exToUsd.get().getRate().multiply(exFromUsd.get().getRate());
         ExchangeRate ex = new ExchangeRate(exToUsd.get().getBaseCurrencyId(), exFromUsd.get().getTargetCurrencyId(), rateThroughUsd);
-        return new ExchangeResponseDto(ex.getBaseCurrencyId(), ex.getTargetCurrencyId(),ex.getRate(), exchangeRequestDto.amount(), getConvertedAmount(ex, exchangeRequestDto.amount()));
+        return new ExchangeResponseDto(currencyToDto(ex.getBaseCurrencyId()), currencyToDto(ex.getTargetCurrencyId()),ex.getRate(), exchangeRequestDto.amount(), getConvertedAmount(ex, exchangeRequestDto.amount()));
     }
+
         /*
     public ExchangeResponseDto makeExchange(ExchangeRequestDto exchangeRequestDto) {
         List<ExchangeRate> rates = exchangeRatesDao.findAll();

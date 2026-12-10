@@ -4,6 +4,7 @@ import DTO.CurrencyRequestDto;
 import DTO.CurrencyResponseDto;
 import Exceptions.CurrencyAlreadyExistsException;
 import Exceptions.CurrencyNotFoundException;
+import Exceptions.DatabaseException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,7 +23,7 @@ public class CurrenciesServlet extends BaseServlet {
             List<CurrencyResponseDto> currencyDtoList = currencyService.getCurrencyList();
             String responseBody = objectMapper.writeValueAsString(currencyDtoList);
             setHttpResponse(resp, 200, responseBody);
-        } catch (CurrencyNotFoundException e) {
+        } catch (DatabaseException e) {
             sendError(resp, 500, e.getMessage());
         }
     }
@@ -60,6 +61,4 @@ public class CurrenciesServlet extends BaseServlet {
             sendError(resp, 500, "An unexpected error occurred.");
         }
     }
-
-
 }

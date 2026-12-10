@@ -3,6 +3,7 @@ package DAO;
 import Exceptions.CurrencyAlreadyExistsException;
 import Exceptions.CurrencyNotFoundException;
 import Exceptions.CurrencySaveException;
+import Exceptions.DatabaseException;
 import Model.Currency;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -35,7 +36,7 @@ public class CurrenciesDao {
                 currencyList.add(currency);
             }
         } catch (SQLException e) {
-            throw new CurrencyNotFoundException("An error occurred while searching for currencies.");
+            throw new DatabaseException("An error occurred while searching for currencies.");
         }
         return currencyList;
     }

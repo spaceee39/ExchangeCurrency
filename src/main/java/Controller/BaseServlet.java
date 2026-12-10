@@ -1,5 +1,6 @@
 package Controller;
 
+import DTO.ErrorResponseDto;
 import Exceptions.CurrencyNotFoundException;
 import Exceptions.InvalidRequestException;
 import Exceptions.PathNotFoundException;
@@ -50,7 +51,7 @@ public abstract class BaseServlet extends HttpServlet {
         response.setStatus(status);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
-        response.getWriter().write("{\"message\" : \""+responseBody+"\"}");
+        response.getWriter().write(objectMapper.writeValueAsString(new ErrorResponseDto(responseBody)));
     }
 
     public String getPathInfo(HttpServletRequest req){
