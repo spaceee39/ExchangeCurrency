@@ -1,5 +1,6 @@
 package DAO;
 
+import Exceptions.DatabaseException;
 import Exceptions.ExchangeRateAlreadyExistsException;
 import Exceptions.ExchangeRateNotFoundException;
 import Model.Currency;
@@ -71,10 +72,7 @@ public class ExchangeRatesDao {
              ResultSet resultSet = statement.executeQuery(GET_ALL_RATES);){
             List<ExchangeRate> exchangeRateList = new ArrayList<>();
             while (resultSet.next()){
-                Currency baseCurrency = new Currency(resultSet.getLong("base_id"), resultSet.getString("base_code"), resultSet.getString("base_name"), resultSet.getString("base_sign"));
-                Currency targetCurrency = new Currency(resultSet.getLong("target_id"), resultSet.getString("target_code"), resultSet.getString("target_name"), resultSet.getString("target_sign"));
-                ExchangeRate exchangeRate = new ExchangeRate(resultSet.getLong("rate_id"), baseCurrency, targetCurrency, resultSet.getBigDecimal("rate"));
-                exchangeRateList.add(exchangeRate);
+                exchangeRateList.add(mapExchangeRate(resultSet));
             }
             return exchangeRateList;
         } catch (SQLException e) {
@@ -84,14 +82,13 @@ public class ExchangeRatesDao {
 
     public Optional<ExchangeRate> findByCodes(String baseCurrencyCode, String targetCurrencyCode){
         try (Connection connection = connectionSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(GET_RATE_BY_CODE);){
+            PreparedStatement statement = connection.prepareStatement(GET_RATE_BY_CODE);
+            ){
             statement.setString(1, baseCurrencyCode);
             statement.setString(2, targetCurrencyCode);
             ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()){
-                Currency baseCurrency = new Currency(resultSet.getLong("base_id"), resultSet.getString("base_code"), resultSet.getString("base_name"), resultSet.getString("base_sign"));
-                Currency targetCurrency = new Currency(resultSet.getLong("target_id"), resultSet.getString("target_code"), resultSet.getString("target_name"), resultSet.getString("target_sign"));
-                return Optional.of(new ExchangeRate(resultSet.getLong("rate_id"), baseCurrency, targetCurrency, resultSet.getBigDecimal("rate")));
+                return Optional.of(mapExchangeRate(resultSet));
             } return Optional.empty();
         } catch (SQLException e) {
             throw new RuntimeException("An unknown error occured");
@@ -129,6 +126,16 @@ public class ExchangeRatesDao {
             }
         }catch (SQLException e){
             throw new RuntimeException();
+        }
+    }
+
+    private ExchangeRate mapExchangeRate(ResultSet resultSet){
+        try {
+            Currency baseCurrency = new Currency(resultSet.getLong("base_id"), resultSet.getString("base_code"), resultSet.getString("base_name"), resultSet.getString("base_sign"));
+            Currency targetCurrency = new Currency(resultSet.getLong("target_id"), resultSet.getString("target_code"), resultSet.getString("target_name"), resultSet.getString("target_sign"));
+            return new ExchangeRate(resultSet.getLong("rate_id"), baseCurrency, targetCurrency, resultSet.getBigDecimal("rate"));
+        } catch (SQLException e) {
+            throw new DatabaseException(e.getMessage());
         }
     }
 

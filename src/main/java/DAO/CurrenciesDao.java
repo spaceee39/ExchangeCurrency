@@ -1,12 +1,15 @@
 package DAO;
 
+import DTO.CurrencyResponseDto;
 import Exceptions.CurrencyAlreadyExistsException;
 import Exceptions.CurrencyNotFoundException;
 import Exceptions.CurrencySaveException;
 import Exceptions.DatabaseException;
 import Model.Currency;
+import Model.ExchangeRate;
 import com.zaxxer.hikari.HikariDataSource;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,12 +31,7 @@ public class CurrenciesDao {
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery(GET_ALL_CURRENCIES);) {
             while (resultSet.next()){
-                Long id = (long) resultSet.getInt("ID");
-                String code = resultSet.getString("code");
-                String fullName = resultSet.getString("FullName");
-                String sign = resultSet.getString("Sign");
-                Currency currency = new Currency(id, code, fullName, sign);
-                currencyList.add(currency);
+                currencyList.add(mapToCurrency(resultSet));
             }
         } catch (SQLException e) {
             throw new DatabaseException("An error occurred while searching for currencies.");
@@ -47,11 +45,7 @@ public class CurrenciesDao {
             statement.setString(1, currencyCode);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    Long id = (long) resultSet.getInt("ID");
-                    String code = resultSet.getString("code");
-                    String fullName = resultSet.getString("FullName");
-                    String sign = resultSet.getString("Sign");
-                    return Optional.of(new Currency(id, code, fullName, sign));
+                    return Optional.of(mapToCurrency(resultSet));
                 }
             }
         } catch (SQLException e) {
@@ -78,6 +72,17 @@ public class CurrenciesDao {
         }
     }
 
+    private Currency mapToCurrency(ResultSet resultSet){
+        try {
+            Long id = (long) resultSet.getInt("ID");
+            String code = resultSet.getString("code");
+            String fullName = resultSet.getString("FullName");
+            String sign = resultSet.getString("Sign");
+            return new Currency(id, code, fullName, sign);
+        } catch (SQLException e) {
+            throw new DatabaseException(e.getMessage());
+        }
+    }
 
     public CurrenciesDao(HikariDataSource connectionSource) {
         this.connectionSource = connectionSource;
