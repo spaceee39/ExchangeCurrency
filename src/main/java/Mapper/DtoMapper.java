@@ -1,5 +1,6 @@
 package Mapper;
 
+import DTO.CurrencyRequestDto;
 import DTO.CurrencyResponseDto;
 import DTO.ExchangeRateResponseDto;
 import DTO.ExchangeResponseDto;
@@ -14,6 +15,10 @@ public class DtoMapper {
 
     public static ExchangeRateResponseDto rateToDto(ExchangeRate exchangeRate){
         return new ExchangeRateResponseDto(exchangeRate.getId(), currencyToDto(exchangeRate.getBaseCurrencyId()), currencyToDto(exchangeRate.getTargetCurrencyId()), exchangeRate.getRate());
+    }
+
+    public static Currency dtoToCurrency(CurrencyRequestDto currencyRequestDto ){
+        return new Currency(currencyRequestDto.code(), currencyRequestDto.fullName(), currencyRequestDto.sign());
     }
 
 }

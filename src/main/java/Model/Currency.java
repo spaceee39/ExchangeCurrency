@@ -19,11 +19,10 @@ public class Currency {
         this.sign = sign;
     }
 
-    public Currency(CurrencyResponseDto currencyResponseDto) {
-    id = currencyResponseDto.id();
-    code = currencyResponseDto.code();
-    name = currencyResponseDto.name();
-    sign = currencyResponseDto.sign();
+    public Currency(String code, String fullName, String sign) {
+        this.code = code;
+        name = fullName;
+        this.sign = sign;
     }
 
 }

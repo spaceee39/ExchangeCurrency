@@ -43,7 +43,6 @@ public class ExchangeRatesService {
         if(baseCurrency.isEmpty() || targetCurrency.isEmpty()){
             throw new CurrencyNotFoundException("One (or both) currencies of a currency pair does not exist");
         }
-        Optional<ExchangeRate> rate = exchangeRatesDao.findByCodes(baseCurrency.get().getCode(),targetCurrency.get().getCode());
         exchangeRatesDao.save(baseCurrency.get(), targetCurrency.get(), exchangeRateRequestDto.rate());
         Optional<ExchangeRate> exchangeRate = exchangeRatesDao.findByCodes(baseCurrency.get().getCode(), targetCurrency.get().getCode());
         return rateToDto(exchangeRate.get());

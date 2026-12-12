@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static Mapper.DtoMapper.dtoToCurrency;
+
 
 public class CurrencyService {
 
@@ -31,7 +33,7 @@ public class CurrencyService {
     }
 
     public CurrencyResponseDto addNewCurrency(CurrencyRequestDto currencyRequestDto){
-        Currency currency = new Currency(currencyRequestDto);
+        Currency currency = dtoToCurrency(currencyRequestDto);
         currenciesDao.save(currency);
         Optional<Currency> cur = currenciesDao.findCurrencyByCode(currency.getCode());
         if(cur.isPresent()) {
