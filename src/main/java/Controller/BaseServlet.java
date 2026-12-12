@@ -1,7 +1,6 @@
 package Controller;
 
 import DTO.ErrorResponseDto;
-import Exceptions.CurrencyNotFoundException;
 import Exceptions.InvalidRequestException;
 import Exceptions.PathNotFoundException;
 import Exceptions.ValidationException;
@@ -18,8 +17,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.util.Locale;
 
 @Setter
 public abstract class BaseServlet extends HttpServlet {
@@ -97,6 +94,5 @@ public abstract class BaseServlet extends HttpServlet {
     protected void compareCodes(String baseCurrencyCode, String targetCurrencyCode){
         if(baseCurrencyCode.equals(targetCurrencyCode)) throw new ValidationException("The base currency matches the target currency");
     }
-
 
 }

@@ -17,9 +17,9 @@ public class CurrenciesDao {
     private final DataSource connectionSource;
 
     //константы(запросы в баз)
-    private static final String GET_ALL_CURRENCIES = "SELECT * FROM currencies;";
-    private static final String GET_BY_CODE = "SELECT * FROM currencies WHERE code = ?;";
-    private static final String ADD_NEW_CURRENCY = "INSERT INTO currencies (code, FullName, Sign) value (?, ?, ?);";
+    private static final String GET_ALL_CURRENCIES = "SELECT * FROM currencies";
+    private static final String GET_BY_CODE = "SELECT * FROM currencies WHERE code = ?";
+    private static final String ADD_NEW_CURRENCY = "INSERT INTO currencies (code, FullName, Sign) value (?, ?, ?)";
 
 
     public List<Currency> findAll(){
@@ -51,16 +51,24 @@ public class CurrenciesDao {
         return Optional.empty(); // валюта не найдена
     }
 
-    public void save(Currency currency){
+    public Currency save(Currency currency){
         if (currency.getCode() == null || currency .getName() == null || currency.getSign() == null) {
             throw new IllegalArgumentException("Currency fields must not be null");
         }
         try(Connection connection = connectionSource.getConnection();
-            PreparedStatement preparedStatement = connection.prepareStatement(ADD_NEW_CURRENCY);) {
+            PreparedStatement preparedStatement = connection.prepareStatement(ADD_NEW_CURRENCY, Statement.RETURN_GENERATED_KEYS);) {
             preparedStatement.setString(1,currency.getCode());
             preparedStatement.setString(2, currency.getName());
             preparedStatement.setString(3, currency.getSign());
             preparedStatement.executeUpdate();
+            ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            if (!resultSet.next()){
+                throw new DatabaseException("Failed to retrieve the ID of the added currency");
+            }
+            return new Currency(resultSet.getLong(1),
+                                currency.getCode(),
+                                currency.getName(),
+                                currency.getSign());
             } catch (SQLException e) {
             if(e.getErrorCode() == 1062){
                 throw new CurrencyAlreadyExistsException("This currency already exists", e);

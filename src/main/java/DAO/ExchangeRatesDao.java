@@ -32,7 +32,6 @@ public class ExchangeRatesDao {
     FROM exchangerates er
     JOIN currencies c1 ON c1.ID = er.BaseCurrencyId
     JOIN currencies c2 ON c2.ID = er.TargetCurrencyId
-    ;
     """;
 
     private static final String GET_RATE_BY_CODE = """
@@ -51,7 +50,6 @@ public class ExchangeRatesDao {
              JOIN currencies c2 ON c2.ID = er.TargetCurrencyId
              WHERE c1.code = ?
              AND c2.code = ?
-              ;
             """;
 
     private static final String SAVE_RATE =
@@ -64,7 +62,6 @@ public class ExchangeRatesDao {
             SET rate = ?
             WHERE c1.code = ?
             AND c2.code = ?
-            ;
             """;
 
     public List<ExchangeRate> findAll(){
