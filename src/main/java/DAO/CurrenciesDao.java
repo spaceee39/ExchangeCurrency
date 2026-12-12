@@ -1,12 +1,9 @@
 package DAO;
 
-import DTO.CurrencyResponseDto;
 import Exceptions.CurrencyAlreadyExistsException;
-import Exceptions.CurrencyNotFoundException;
 import Exceptions.CurrencySaveException;
 import Exceptions.DatabaseException;
 import Model.Currency;
-import Model.ExchangeRate;
 import com.zaxxer.hikari.HikariDataSource;
 
 import javax.sql.DataSource;
@@ -17,7 +14,7 @@ import java.util.Optional;
 
 public class CurrenciesDao {
 
-    private final HikariDataSource connectionSource;
+    private final DataSource connectionSource;
 
     //константы(запросы в баз)
     private static final String GET_ALL_CURRENCIES = "SELECT * FROM currencies;";
@@ -84,7 +81,7 @@ public class CurrenciesDao {
         }
     }
 
-    public CurrenciesDao(HikariDataSource connectionSource) {
+    public CurrenciesDao(DataSource connectionSource) {
         this.connectionSource = connectionSource;
     }
 }

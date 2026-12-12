@@ -7,6 +7,7 @@ import Model.Currency;
 import Model.ExchangeRate;
 import com.zaxxer.hikari.HikariDataSource;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ import java.util.Optional;
 
 public class ExchangeRatesDao {
 
-    private final HikariDataSource connectionSource;
+    private final DataSource connectionSource;
 
     private static final String GET_ALL_RATES = """
     SELECT er.ID            AS rate_id,
@@ -139,7 +140,7 @@ public class ExchangeRatesDao {
         }
     }
 
-    public ExchangeRatesDao(HikariDataSource connectionSource) {
+    public ExchangeRatesDao(DataSource connectionSource) {
         this.connectionSource = connectionSource;
     }
 }
